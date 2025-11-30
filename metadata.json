@@ -1,0 +1,5 @@
+{
+  "name": "AZION TaskGraph",
+  "description": "An intelligent project planner that transforms unstructured business ideas into an organized, actionable Kanban workspace using AI. Features a clean, bilingual (EN/AR) interface designed to organize thoughts, outline next steps, and suggest strategic pipelines.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,76 @@
+<div class="flex items-center justify-center p-4 sm:p-6 lg:p-8 min-h-full">
+  <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Input Form -->
+    <div class="flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm">
+      <div class="p-6 border-b border-slate-200">
+        <h2 class="text-lg font-semibold text-slate-700">{{ t().subtitle }}</h2>
+      </div>
+      <div class="p-6 flex-grow flex flex-col gap-4">
+        <div>
+          <label for="template-select" class="block text-sm font-medium text-slate-600 mb-2">
+            {{ t().startWithTemplate }}
+          </label>
+          <select id="template-select" (change)="loadTemplate($event)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150">
+            <option value="">{{ t().selectTemplate }}</option>
+            @for (template of templates; track template.id) {
+              <option [value]="template.id">{{ t().templates[template.id] }}</option>
+            }
+          </select>
+        </div>
+        <textarea 
+          [(ngModel)]="idea"
+          [placeholder]="t().ideaPlaceholder"
+          class="w-full flex-grow p-4 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 resize-none"
+          rows="10">
+        </textarea>
+      </div>
+      <div class="p-6 border-t border-slate-200">
+        <button 
+          (click)="generatePlan()" 
+          [disabled]="!idea().trim() || isLoading()"
+          class="w-full flex items-center justify-center bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-200 disabled:bg-indigo-300 disabled:cursor-not-allowed">
+          @if(isLoading()){
+            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          }
+          <span>{{ isLoading() ? t().generating : t().generatePlan }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Welcome / Status Panel -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+       @if (isLoading()) {
+          <!-- Skeleton Loader -->
+          <div class="p-6 animate-pulse flex flex-col items-center justify-center h-full">
+              <div class="h-6 bg-slate-200 rounded w-3/4 mb-4"></div>
+              <div class="h-4 bg-slate-200 rounded w-full mb-2"></div>
+              <div class="h-4 bg-slate-200 rounded w-5/6 mb-6"></div>
+              <div class="h-5 bg-slate-200 rounded w-1/3 mb-4"></div>
+              <div class="h-24 bg-slate-200 rounded-lg w-full"></div>
+            </div>
+        } @else if (error()) {
+          <div class="p-6 flex items-center justify-center flex-grow text-center">
+            <div>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-12 h-12 mx-auto text-red-500">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+              </svg>
+              <p class="mt-4 text-red-600 font-semibold">{{ error() }}</p>
+            </div>
+          </div>
+        } @else {
+          <div class="p-6 flex items-center justify-center flex-grow text-center">
+            <div class="max-w-md">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-16 h-16 mx-auto text-indigo-200">
+                <path d="M12.378 1.602a.75.75 0 0 0-.756 0L3 6.632l9 5.25 9-5.25-8.622-5.03ZM21.75 7.933l-9 5.25v9.084l8.996-5.248a.75.75 0 0 0 .378-.651V7.933ZM2.25 7.933V16.4a.75.75 0 0 0 .378.651l8.996 5.248v-9.084l-9-5.25Z" />
+              </svg>
+              <h3 class="mt-4 text-xl font-semibold text-slate-800">{{ t().welcomeTitle }}</h3>
+              <p class="mt-2 text-slate-500">{{ t().welcomeBody }}</p>
+            </div>
+          </div>
+        }
+    </div>
+  </div>
+</div>
