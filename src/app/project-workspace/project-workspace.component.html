@@ -10,7 +10,7 @@
           <hr class="my-6">
           
           <h3 class="text-lg font-semibold text-slate-700 mb-2">{{ t().summary }}</h3>
-          <p class="text-slate-600 mb-6">{{ proj.plan.summary }}</p>
+          <p class="text-slate-600 mb-6 leading-relaxed">{{ proj.plan.summary }}</p>
 
           <h3 class="text-lg font-semibold text-slate-700 mb-3">{{ t().modules }}</h3>
           <div class="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6">
@@ -32,14 +32,25 @@
                           [class.mb-2]="dragOverTaskId() === task.id && draggingTaskId() !== task.id">
                       </div>
                       <div (click)="selectTask(task)" 
-                            class="bg-white p-3 rounded-lg shadow-sm border border-l-4 hover:shadow-md transition-all cursor-pointer {{ task.status === 'To Do' ? 'border-slate-200 border-l-slate-400' : task.status === 'In Progress' ? 'border-blue-200 border-l-blue-500' : 'border-green-200 border-l-green-500' }}"
+                            class="relative bg-white p-4 rounded-lg shadow-sm border border-l-4 hover:shadow-md transition-all cursor-pointer {{ task.status === 'To Do' ? 'border-slate-200 border-l-slate-400' : task.status === 'In Progress' ? 'border-blue-200 border-l-blue-500' : 'border-green-200 border-l-green-500' }}"
                             [draggable]="true"
                             (dragstart)="onDragStart($event, task)"
                             (dragend)="onDragEnd()"
                             [class.opacity-50]="draggingTaskId() === task.id">
-                        <h4 class="font-semibold text-slate-800">{{ task.id }}. {{ task.title }}</h4>
-                        <p class="text-sm text-slate-500 mt-1">{{ task.description }}</p>
-                        <div class="flex items-end justify-between mt-3">
+                        
+                        @if(justCompletedTaskIds().has(task.id)) {
+                          <div class="completion-overlay">
+                              <svg class="checkmark-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                  <path class="checkmark-path" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                              </svg>
+                          </div>
+                        }
+
+                        <div class="space-y-1.5">
+                          <h4 class="font-bold text-slate-800">{{ task.id }}. {{ task.title }}</h4>
+                          <p class="text-sm text-slate-600 leading-relaxed">{{ task.description }}</p>
+                        </div>
+                        <div class="flex items-end justify-between mt-4 pt-3 border-t border-slate-100">
                           <div class="text-xs text-slate-400 flex items-center gap-3">
                             <span class="flex items-center gap-1">
                               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-3 h-3"><path fill-rule="evenodd" d="M8 1.75a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V2.5A.75.75 0 0 1 8 1.75Z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M8 16a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm0-1.5a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13Z" clip-rule="evenodd" /></svg>
@@ -85,35 +96,6 @@
             }
           </div>
           <hr class="my-6">
-
-          <h3 class="text-lg font-semibold text-slate-700 mb-4">{{ t().timeline }}</h3>
-          <div #timelineContainer class="bg-slate-50 rounded-lg p-4 border border-slate-200 space-y-3 mb-6 overflow-x-auto" (dragover)="onResize($event)">
-            @for (task of proj.plan.actionableTasks; track task.id) {
-              @if(taskPositions().has(task.id)) {
-                @let pos = taskPositions().get(task.id)!;
-                @let totalDays = totalProjectDays();
-                <div class="flex items-center group">
-                  <div class="w-8 flex-shrink-0 text-xs text-slate-500 text-center font-mono">{{ task.id }}</div>
-                  <div class="w-full bg-slate-200 rounded-full h-6" [style.padding-inline-start.%]="totalDays > 0 ? (pos.start - 1) / totalDays * 100 : 0">
-                    <div 
-                      class="h-6 rounded-full flex items-center px-2 text-white text-xs font-medium whitespace-nowrap overflow-hidden transition-all duration-300 relative"
-                      [class.bg-indigo-500]="task.status !== 'Done'"
-                      [class.group-hover:bg-indigo-600]="task.status !== 'Done'"
-                      [class.bg-green-500]="task.status === 'Done'"
-                      [class.group-hover:bg-green-600]="task.status === 'Done'"
-                      [style.width.%]="totalDays > 0 ? pos.duration / totalDays * 100 : 0">
-                        <span class="truncate">{{ task.title }}</span>
-                        <div class="absolute end-0 top-0 h-full w-2 cursor-ew-resize"
-                              [draggable]="true"
-                              (dragstart)="onResizeStart($event, task, timelineContainer.offsetWidth)"
-                              (dragend)="onResizeEnd()">
-                        </div>
-                    </div>
-                  </div>
-                </div>
-              }
-            }
-          </div>
           
           <h3 class="text-lg font-semibold text-slate-700 mb-3">{{ t().nextSteps }}</h3>
           <ul class="list-disc list-inside space-y-2 text-slate-600">
@@ -178,9 +160,19 @@
               </div>
             }
 
-            <div class="p-5 mt-auto border-t border-slate-200 flex justify-end items-center gap-3 bg-slate-50/50 rounded-b-xl">
-              <button (click)="deselectTask()" class="px-4 py-2 text-sm font-semibold bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">{{ t().cancel }}</button>
-              <button (click)="saveTaskChanges()" class="px-4 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">{{ t().saveChanges }}</button>
+            <div class="p-5 mt-auto border-t border-slate-200 flex justify-between items-center gap-3 bg-slate-50/50 rounded-b-xl">
+              @if (selectedTask()?.status !== 'Done') {
+                <button (click)="markTaskAsDone()" class="px-4 py-2 text-sm font-semibold bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.35 2.35 4.493-6.74a.75.75 0 0 1 1.04-.208Z" clip-rule="evenodd" /></svg>
+                  {{ t().markAsDone }}
+                </button>
+              } @else {
+                <div></div> <!-- Spacer -->
+              }
+              <div class="flex items-center gap-3">
+                <button (click)="deselectTask()" class="px-4 py-2 text-sm font-semibold bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">{{ t().cancel }}</button>
+                <button (click)="saveTaskChanges()" class="px-4 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">{{ t().saveChanges }}</button>
+              </div>
             </div>
         </div>
       }

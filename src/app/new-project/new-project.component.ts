@@ -3,8 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { translations } from '../../i18n';
 import { ProjectService } from '../../services/project.service';
-
-type Language = 'en' | 'ar';
+import { LanguageService } from '../../services/language.service';
 
 interface ProjectTemplate {
   id: keyof typeof translations['en']['templates'];
@@ -145,15 +144,16 @@ Project Details:
 })
 export class NewProjectComponent {
   projectService = inject(ProjectService);
+  languageService = inject(LanguageService);
   
-  lang: WritableSignal<Language> = signal('ar');
   idea: WritableSignal<string> = signal('');
   
   isLoading = this.projectService.isLoading;
   error = this.projectService.error;
   
   templates = PROJECT_TEMPLATES;
-  t = computed(() => translations[this.lang()]);
+  lang = this.languageService.lang;
+  t = this.languageService.t;
 
   loadTemplate(event: Event): void {
     const selectElement = event.target as HTMLSelectElement;

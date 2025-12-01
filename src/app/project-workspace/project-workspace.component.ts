@@ -1,13 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, WritableSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Project, Task, TaskStatus } from '../../models/project-plan.model';
 import { ProjectService } from '../../services/project.service';
-import { translations } from '../../i18n';
-import { filter } from 'rxjs';
-
-type Language = 'en' | 'ar';
+import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-project-workspace',
@@ -20,8 +17,9 @@ export class ProjectWorkspaceComponent {
   private projectService = inject(ProjectService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private languageService = inject(LanguageService);
 
-  lang: WritableSignal<Language> = signal('ar');
+  lang = this.languageService.lang;
   project: WritableSignal<Project | null> = signal(null);
   
   // --- Task Side Panel State ---
@@ -34,11 +32,11 @@ export class ProjectWorkspaceComponent {
   dragOverTaskId: WritableSignal<number | null> = signal(null);
   dragOverModule: WritableSignal<string | null> = signal(null);
 
-  // --- Timeline Resize State ---
-  resizingTask: WritableSignal<{ task: Task; initialX: number; initialDuration: number; timelineWidth: number } | null> = signal(null);
+  // --- Completion Animation State ---
+  justCompletedTaskIds: WritableSignal<Set<number>> = signal(new Set());
 
   taskStatuses: TaskStatus[] = ['To Do', 'In Progress', 'Done'];
-  t = computed(() => translations[this.lang()]);
+  t = this.languageService.t;
   
   kanbanData = computed(() => {
     const proj = this.project();
@@ -50,24 +48,6 @@ export class ProjectWorkspaceComponent {
     }));
   });
   
-  totalProjectDays = computed(() => {
-    const proj = this.project();
-    if (!proj) return 0;
-    const endDays = proj.plan.actionableTasks.map(task => this.calculateTaskEndDay(task.id, proj.plan.actionableTasks));
-    return Math.max(0, ...endDays);
-  });
-
-  taskPositions = computed(() => {
-      const proj = this.project();
-      if (!proj) return new Map();
-      const positions = new Map<number, {start: number, duration: number}>();
-      proj.plan.actionableTasks.forEach(task => {
-        const startDay = this.calculateTaskStartDay(task.id, proj.plan.actionableTasks);
-        positions.set(task.id, { start: startDay, duration: task.durationDays });
-      });
-      return positions;
-  });
-
   taskDependentsMap = computed(() => {
     const proj = this.project();
     if (!proj) return new Map<number, number[]>();
@@ -85,10 +65,6 @@ export class ProjectWorkspaceComponent {
   });
 
   constructor() {
-     effect(() => {
-      document.body.dir = this.lang() === 'ar' ? 'rtl' : 'ltr';
-    });
-
     this.route.paramMap.subscribe(params => {
       const projectId = params.get('id');
       if (projectId) {
@@ -100,6 +76,19 @@ export class ProjectWorkspaceComponent {
         }
       }
     });
+  }
+
+  private triggerCompletionAnimation(taskId: number): void {
+    this.justCompletedTaskIds.update(ids => {
+      ids.add(taskId);
+      return new Set(ids);
+    });
+    setTimeout(() => {
+      this.justCompletedTaskIds.update(ids => {
+        ids.delete(taskId);
+        return new Set(ids);
+      });
+    }, 1500); // Must match animation duration in CSS
   }
 
   // --- Task Side Panel Methods ---
@@ -126,6 +115,8 @@ export class ProjectWorkspaceComponent {
     const currentProject = this.project();
     if (!taskToUpdate || !details || !currentProject) return;
 
+    const statusChangedToDone = taskToUpdate.status !== 'Done' && details.status === 'Done';
+
     const updatedTasks = currentProject.plan.actionableTasks.map(task => {
       if (task.id === taskToUpdate.id) {
         return {
@@ -144,9 +135,41 @@ export class ProjectWorkspaceComponent {
 
     this.project.set(updatedProject);
     this.projectService.updateProject(updatedProject);
+    
+    if (statusChangedToDone) {
+        this.triggerCompletionAnimation(taskToUpdate.id);
+    }
     this.deselectTask();
   }
   
+  markTaskAsDone(): void {
+    const taskToUpdate = this.selectedTask();
+    const currentProject = this.project();
+    if (!taskToUpdate || !currentProject) return;
+
+    if (taskToUpdate.status === 'Done') {
+        this.deselectTask();
+        return;
+    }
+
+    const updatedTasks = currentProject.plan.actionableTasks.map(task => {
+      if (task.id === taskToUpdate.id) {
+        return { ...task, status: 'Done' as TaskStatus };
+      }
+      return task;
+    });
+    
+    const updatedProject: Project = {
+      ...currentProject,
+      plan: { ...currentProject.plan, actionableTasks: updatedTasks }
+    };
+
+    this.project.set(updatedProject);
+    this.projectService.updateProject(updatedProject);
+    this.triggerCompletionAnimation(taskToUpdate.id);
+    this.deselectTask();
+  }
+
   onDependencyChange(taskId: number, event: Event): void {
     const isChecked = (event.target as HTMLInputElement).checked;
     this.tempDependencies.update(deps => {
@@ -233,69 +256,5 @@ export class ProjectWorkspaceComponent {
     this.projectService.updateProject(updatedProject);
 
     this.onDragEnd();
-  }
-
-  // --- Timeline Resize Methods ---
-  onResizeStart(event: DragEvent, task: Task, timelineWidth: number): void {
-    event.stopPropagation();
-    this.resizingTask.set({ 
-      task, 
-      initialX: event.clientX, 
-      initialDuration: task.durationDays,
-      timelineWidth
-    });
-    const img = new Image();
-    img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=';
-    event.dataTransfer?.setDragImage(img, 0, 0);
-  }
-
-  onResize(event: DragEvent): void {
-    const resizeState = this.resizingTask();
-    if (!resizeState || event.clientX === 0) return;
-
-    const deltaX = event.clientX - resizeState.initialX;
-    const totalDays = this.totalProjectDays();
-    if (totalDays === 0) return;
-    
-    const pixelsPerDay = resizeState.timelineWidth / totalDays;
-    const deltaDays = Math.round(deltaX / pixelsPerDay);
-    
-    const newDuration = Math.max(1, resizeState.initialDuration + deltaDays);
-
-    this.project.update(proj => {
-        if (!proj) return null;
-        const updatedTasks = proj.plan.actionableTasks.map(t => 
-            t.id === resizeState.task.id ? { ...t, durationDays: newDuration } : t
-        );
-        return { ...proj, plan: { ...proj.plan, actionableTasks: updatedTasks } };
-    });
-  }
-
-  onResizeEnd(): void {
-    const currentProject = this.project();
-    if (currentProject) {
-        this.projectService.updateProject(currentProject);
-    }
-    this.resizingTask.set(null);
-  }
-
-  // --- Timeline Calculation Methods ---
-  private calculateTaskStartDay(taskId: number, tasks: Task[]): number {
-    const task = tasks.find(t => t.id === taskId);
-    if (!task) return 1;
-
-    if (task.dependencies.length === 0) {
-      return 1;
-    }
-
-    const endDaysOfDeps = task.dependencies.map(depId => this.calculateTaskEndDay(depId, tasks));
-    return Math.max(1, ...endDaysOfDeps) + 1;
-  }
-  
-  private calculateTaskEndDay(taskId: number, tasks: Task[]): number {
-    const task = tasks.find(t => t.id === taskId);
-    if (!task) return 0;
-    
-    return this.calculateTaskStartDay(taskId, tasks) + task.durationDays - 1;
   }
 }

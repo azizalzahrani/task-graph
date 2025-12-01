@@ -7,7 +7,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
+    /* Formal Fonts */
+    html[lang="en"] body {
+        font-family: 'Inter', sans-serif;
+    }
+    html[lang="ar"] body {
+        font-family: 'Tajawal', sans-serif;
+    }
     /* Custom scrollbar for a cleaner look */
     ::-webkit-scrollbar {
       width: 8px;
@@ -22,6 +32,41 @@
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
+    }
+    /* Task Completion Animation */
+    .completion-overlay {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(255, 255, 255, 0.75);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 0.5rem; /* match card rounding */
+        animation: fade-in-out 1.5s ease-in-out forwards;
+        pointer-events: none;
+        z-index: 10;
+    }
+    .checkmark-svg {
+        width: 64px;
+        height: 64px;
+    }
+    .checkmark-svg path {
+        stroke: #22c55e; /* green-500 */
+        stroke-width: 3;
+        stroke-dasharray: 1000;
+        stroke-dashoffset: 1000;
+        animation: draw-check 1s ease-in-out 0.2s forwards;
+    }
+    @keyframes draw-check {
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+    @keyframes fade-in-out {
+        0% { opacity: 0; }
+        20% { opacity: 1; }
+        80% { opacity: 1; }
+        100% { opacity: 0; }
     }
   </style>
 <script type="importmap">

@@ -10,7 +10,6 @@ export const translations = {
     summary: 'الملخص',
     modules: 'لوحة مهام المشروع',
     tasks: 'المهام التنفيذية',
-    timeline: 'الجدول الزمني للمشروع',
     nextSteps: 'الخطوات التالية المقترحة',
     days: 'أيام',
     welcomeTitle: 'مرحباً بك في AZION TaskGraph',
@@ -46,7 +45,8 @@ export const translations = {
     newProject: 'مشروع جديد',
     myProjects: 'مشاريعي',
     noProjects: 'لا توجد مشاريع بعد. أنشئ مشروعًا جديدًا لتبدأ.',
-    selectProjectPrompt: 'اختر مشروعًا من القائمة أو أنشئ واحدًا جديدًا.'
+    selectProjectPrompt: 'اختر مشروعًا من القائمة أو أنشئ واحدًا جديدًا.',
+    markAsDone: 'إنهاء المهمة'
   },
   en: {
     title: 'AZION TaskGraph',
@@ -59,7 +59,6 @@ export const translations = {
     summary: 'Summary',
     modules: 'Project Kanban Board',
     tasks: 'Actionable Tasks',
-    timeline: 'Project Timeline',
     nextSteps: 'Suggested Next Steps',
     days: 'days',
     welcomeTitle: 'Welcome to AZION TaskGraph',
@@ -95,6 +94,7 @@ export const translations = {
     newProject: 'New Project',
     myProjects: 'My Projects',
     noProjects: 'No projects yet. Create a new one to get started.',
-    selectProjectPrompt: 'Select a project from the list or create a new one.'
+    selectProjectPrompt: 'Select a project from the list or create a new one.',
+    markAsDone: 'Mark as Done'
   }
 };
