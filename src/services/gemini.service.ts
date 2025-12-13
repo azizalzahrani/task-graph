@@ -10,9 +10,10 @@ export class GeminiService {
   private genAI: GoogleGenAI;
 
   constructor() {
-    // FIX: Adhere to strict Gemini API key guidelines by reading from process.env.
-    // The build environment is expected to provide this variable.
-    this.genAI = new GoogleGenAI({ apiKey: (process as any).env.API_KEY });
+    // API Key for Gemini - In production, this should be handled by a backend service
+    const apiKey = 'REMOVED_GOOGLE_API_KEY';
+    
+    this.genAI = new GoogleGenAI({ apiKey });
   }
 
   generatePlanFromIdea(idea: string, lang: 'en' | 'ar') {
