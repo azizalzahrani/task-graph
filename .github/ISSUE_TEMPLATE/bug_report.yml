@@ -1,0 +1,49 @@
+name: Bug Report
+description: Report a reproducible defect in TaskGraph
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please include enough detail to reproduce it quickly.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the bug and the impact.
+      placeholder: The app loads, but generating a plan fails with...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Share the shortest reliable reproduction path.
+      placeholder: |
+        1. Run `npm run dev`
+        2. Open the app
+        3. Paste a prompt
+        4. Click Generate Plan
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: A project plan should be created and added to the sidebar.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, and Node.js version if relevant.
+      placeholder: macOS 15, Chrome 135, Node 22.22.0
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste console errors, stack traces, or screenshots if available.
+      render: shell

@@ -1,6 +1,6 @@
 export const translations = {
   ar: {
-    title: 'AZION TaskGraph',
+    title: 'TaskGraph',
     subtitle: 'حوّل أفكارك إلى خطط قابلة للتنفيذ.',
     ideaPlaceholder: 'اكتب فكرة مشروعك، أهدافك، أو مجرد أفكار أولية هنا... كلما زادت التفاصيل، كانت الخطة أفضل.',
     generatePlan: 'أنشئ الخطة',
@@ -13,7 +13,7 @@ export const translations = {
     tasks: 'المهام التنفيذية',
     nextSteps: 'الخطوات التالية المقترحة',
     days: 'أيام',
-    welcomeTitle: 'مرحباً بك في AZION TaskGraph',
+    welcomeTitle: 'مرحباً بك في TaskGraph',
     welcomeBody: 'مساحتك لتحويل الأفكار الفوضوية إلى مشاريع منظمة. صف فكرتك في الصندوق على اليمين، ودع الذكاء الاصطناعي يبني لك خريطة طريق واضحة مع مهام وجداول زمنية واقتراحات استراتيجية.',
     english: 'English',
     arabic: 'العربية',
@@ -47,10 +47,15 @@ export const translations = {
     myProjects: 'مشاريعي',
     noProjects: 'لا توجد مشاريع بعد. أنشئ مشروعًا جديدًا لتبدأ.',
     selectProjectPrompt: 'اختر مشروعًا من القائمة أو أنشئ واحدًا جديدًا.',
-    markAsDone: 'إنهاء المهمة'
+    markAsDone: 'إنهاء المهمة',
+    loadingProjects: 'جاري تحميل المشاريع...',
+    savingProject: 'جاري حفظ المشروع...',
+    projectSaved: 'تم حفظ المشروع بنجاح',
+    databaseError: 'حدث خطأ في قاعدة البيانات. يرجى المحاولة مرة أخرى.',
+    offlineMode: 'وضع عدم الاتصال - سيتم مزامنة التغييرات عند الاتصال بالإنترنت'
   },
   en: {
-    title: 'AZION TaskGraph',
+    title: 'TaskGraph',
     subtitle: 'Transform your ideas into actionable plans.',
     ideaPlaceholder: 'Describe your business idea, your goals, or just your raw thoughts here... The more detail, the better the plan.',
     generatePlan: 'Generate Plan',
@@ -63,7 +68,7 @@ export const translations = {
     tasks: 'Actionable Tasks',
     nextSteps: 'Suggested Next Steps',
     days: 'days',
-    welcomeTitle: 'Welcome to AZION TaskGraph',
+    welcomeTitle: 'Welcome to TaskGraph',
     welcomeBody: 'Your canvas for turning chaotic ideas into structured projects. Describe your vision in the box on the left, and let our AI build you a clear roadmap with tasks, timelines, and strategic suggestions.',
     english: 'English',
     arabic: 'العربية',
@@ -97,6 +102,11 @@ export const translations = {
     myProjects: 'My Projects',
     noProjects: 'No projects yet. Create a new one to get started.',
     selectProjectPrompt: 'Select a project from the list or create a new one.',
-    markAsDone: 'Mark as Done'
+    markAsDone: 'Mark as Done',
+    loadingProjects: 'Loading projects...',
+    savingProject: 'Saving project...',
+    projectSaved: 'Project saved successfully',
+    databaseError: 'A database error occurred. Please try again.',
+    offlineMode: 'Offline mode - changes will sync when online'
   }
 };

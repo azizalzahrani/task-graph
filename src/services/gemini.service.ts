@@ -1,25 +1,26 @@
 import { Injectable } from '@angular/core';
 import { GoogleGenAI, Type } from '@google/genai';
-import { from } from 'rxjs';
+import { from, throwError } from 'rxjs';
+import { runtimeConfig } from '../config/runtime-config';
 import { ProjectPlan } from '../models/project-plan.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GeminiService {
-  private genAI: GoogleGenAI;
+  private readonly apiKey = runtimeConfig.geminiApiKey;
+  private readonly genAI = this.apiKey ? new GoogleGenAI({ apiKey: this.apiKey }) : null;
 
-  constructor() {
-    // API Key for Gemini - In production, this should be handled by a backend service
-    const apiKey = 'REMOVED_GOOGLE_API_KEY';
-    
-    this.genAI = new GoogleGenAI({ apiKey });
-  }
+  constructor() {}
 
   generatePlanFromIdea(idea: string, lang: 'en' | 'ar') {
+    if (!this.genAI) {
+      return throwError(() => new Error('Missing Gemini API key. Set API_KEY or GEMINI_API_KEY.'));
+    }
+
     const languageInstruction = lang === 'ar' ? 'Arabic' : 'English';
 
-    const systemInstruction = `You are "AZION TaskGraph", an expert AI project architect and business strategist. Your task is to analyze a user's raw, unstructured business idea and transform it into a structured, actionable project plan. You must think step-by-step to create a comprehensive foundation for a new venture. The number of tasks you generate should be proportional to the level of detail in the user's idea. A short idea should result in a few high-level tasks (e.g., 3-5), while a detailed description should produce a more granular and comprehensive task list (e.g., 10-15 tasks). For each task in 'actionableTasks', you MUST assign it to one of the 'suggestedModules' by setting the 'module' property on the task object. The value of the 'module' property must be one of the strings from the 'suggestedModules' array. Each task must also be initialized with a status of 'To Do'. Respond ONLY with the JSON object defined in the schema. Do not add any introductory text, markdown formatting, or explanations. Your entire response must be a single, valid JSON object. The language of the content you generate inside the JSON must be ${languageInstruction}.`;
+    const systemInstruction = `You are "TaskGraph", an expert AI project architect and business strategist. Your task is to analyze a user's raw, unstructured business idea and transform it into a structured, actionable project plan. You must think step-by-step to create a comprehensive foundation for a new venture. The number of tasks you generate should be proportional to the level of detail in the user's idea. A short idea should result in a few high-level tasks (e.g., 3-5), while a detailed description should produce a more granular and comprehensive task list (e.g., 10-15 tasks). For each task in 'actionableTasks', you MUST assign it to one of the 'suggestedModules' by setting the 'module' property on the task object. The value of the 'module' property must be one of the strings from the 'suggestedModules' array. Each task must also be initialized with a status of 'To Do'. Respond ONLY with the JSON object defined in the schema. Do not add any introductory text, markdown formatting, or explanations. Your entire response must be a single, valid JSON object. The language of the content you generate inside the JSON must be ${languageInstruction}.`;
 
     const taskSchema = {
         type: Type.OBJECT,
